@@ -1,5 +1,8 @@
 ## 1.1.3-wip
 
+- Include `dart format` stderr and stdout when formatting generated bindings
+  fails, and hint at the Dart `^3.3.0` requirement when `inline-class` is
+  reported (#3867).
 - Pass a Gradle `--init-script` instead of temporarily modifying
   `build.gradle`/`build.gradle.kts` (#684).
 

@@ -104,4 +104,43 @@ void main() async {
       );
     });
   });
+
+  group('formatDartFormatFailureMessage', () {
+    test('shows stderr and ^3.3.0 hint for inline-class error', () {
+      const stderr = '''
+Could not format because the source could not be parsed:
+line 10, column 1: This requires the 'inline-class' language feature.
+''';
+
+      final message = formatDartFormatFailureMessage(
+        exitCode: 65,
+        stdout: '',
+        stderr: stderr,
+      );
+
+      expect(message, contains('exit code 65'));
+      expect(message, contains('syntax error in bindings'));
+      expect(message, contains(stderr));
+      expect(message, contains('^3.3.0'));
+      expect(message, isNot(contains('dart format stdout:')));
+    });
+
+    test('shows stderr and stdout without hint for other errors', () {
+      const stderr = 'line 1, column 5: Expected to find ";".\n';
+      const stdout = 'Formatted 0 files.\n';
+
+      final message = formatDartFormatFailureMessage(
+        exitCode: 65,
+        stdout: stdout,
+        stderr: stderr,
+      );
+
+      expect(message, contains('exit code 65'));
+      expect(message, contains('syntax error in bindings'));
+      expect(message, contains(stderr));
+      expect(message, contains(stdout));
+      expect(message, isNot(contains('^3.3.0')));
+      expect(message, isNot(contains('Hint:')));
+    });
+  });
 }

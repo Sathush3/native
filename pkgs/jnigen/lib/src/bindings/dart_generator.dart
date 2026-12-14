@@ -162,6 +162,39 @@ String escapeDartString(String value) {
   return result.toString();
 }
 
+@visibleForTesting
+String formatDartFormatFailureMessage({
+  required int exitCode,
+  required String stdout,
+  required String stderr,
+}) {
+  final buffer = StringBuffer(
+    'Dart format completed with exit code $exitCode. '
+    'This usually means there\'s a syntax error in bindings.\n'
+    'Please look at the generated files and report a bug:\n'
+    'https://github.com/dart-lang/native/issues/new?labels=package%3Ajnigen\n',
+  );
+  if (stderr.isNotEmpty) {
+    buffer.write('\ndart format stderr:\n$stderr');
+    if (!stderr.endsWith('\n')) {
+      buffer.writeln();
+    }
+  }
+  if (stdout.isNotEmpty) {
+    buffer.write('\ndart format stdout:\n$stdout');
+    if (!stdout.endsWith('\n')) {
+      buffer.writeln();
+    }
+  }
+  if (stderr.contains('inline-class')) {
+    buffer.write(
+      '\nHint: jnigen generates extension types, which require Dart ^3.3.0. '
+      'Check your pubspec.yaml SDK constraint.\n',
+    );
+  }
+  return buffer.toString();
+}
+
 /// **Naming Convention**
 ///
 /// Let's take the following code as an example:
@@ -250,10 +283,11 @@ const _\$jniVersionCheck =
     // if negative exit code, likely due to an interrupt.
     if (formatRes.exitCode > 0) {
       log.fatal(
-        'Dart format completed with exit code ${formatRes.exitCode} '
-        'This usually means there\'s a syntax error in bindings.\n'
-        'Please look at the generated files and report a bug: \n'
-        'https://github.com/dart-lang/native/issues/new?labels=package%3Ajnigen\n',
+        formatDartFormatFailureMessage(
+          exitCode: formatRes.exitCode,
+          stdout: formatRes.stdout as String,
+          stderr: formatRes.stderr as String,
+        ),
       );
     }
   }
